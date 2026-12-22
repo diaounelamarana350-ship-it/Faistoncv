@@ -407,6 +407,13 @@ function makePDF(m, tpl) {
   }
   return doc.output('arraybuffer');
 }
+function browserSave(buf, name) {
+  var url = URL.createObjectURL(new Blob([buf], { type: 'application/pdf' }));
+  var a = document.createElement('a');
+  a.href = url; a.download = name; a.style.display = 'none';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 20000);
+}
 function fileName() {
   var n = (S.data.prenom + '-' + S.data.nom).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   return 'CV-' + (n || 'FaisTonCV') + '.pdf';
@@ -685,10 +692,12 @@ function viewDone() {
   btn.addEventListener('click', async function () {
     if (S.busy) return; S.busy = true; btn.disabled = true; status.replaceChildren();
     try {
-      var dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
-      if (!dl) throw { code: 'nodl' };
+      var dl = null;
+      try { dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch (x) { dl = null; }
+      if (!dl && window.self !== window.top) throw { code: 'nodl' };
       if (!S.pdf || S.pdf.key !== dataKey()) S.pdf = { key: dataKey(), buf: makePDF(buildModel(S.data), S.tpl) };
-      await dl.save({ filename: fileName(), data: S.pdf.buf.slice(0) });
+      if (dl) await dl.save({ filename: fileName(), data: S.pdf.buf.slice(0) });
+      else browserSave(S.pdf.buf, fileName());
       if (S.paidKey !== dataKey()) { if (!S.testUnlocked && S.credits > 0) S.credits--; S.paidKey = dataKey(); persist(); }
       saved.replaceChildren(el('div', { class: 'enc' }, icon('check', 20), 'Bravo, ton CV est téléchargé ! Bonne chance pour ta recherche.'));
       btn.lastChild.textContent = 'Télécharger à nouveau';
