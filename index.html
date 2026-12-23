@@ -515,8 +515,8 @@ var uid = 0;
 function field(label, obj, key, o) {
   o = o || {}; var id = 'f' + (++uid);
   var inp = o.area
-    ? el('textarea', { id: id, class: 'in', rows: o.rows || 4, placeholder: o.ph || '', oninput: function (e) { obj[key] = e.target.value; persist(); } })
-    : el('input', { id: id, class: 'in', type: o.type || 'text', placeholder: o.ph || '', autocomplete: o.ac || 'off', inputmode: o.im || null, oninput: function (e) { obj[key] = e.target.value; persist(); } });
+    ? el('textarea', { id: id, class: 'in', rows: o.rows || 4, placeholder: o.ph || '', lang: 'fr', spellcheck: 'true', autocorrect: 'on', autocapitalize: 'sentences', oninput: function (e) { obj[key] = e.target.value; persist(); } })
+    : el('input', { id: id, class: 'in', type: o.type || 'text', placeholder: o.ph || '', autocomplete: o.ac || 'off', inputmode: o.im || null, lang: 'fr', spellcheck: (!o.type || o.type==='text') ? 'true' : 'false', autocorrect: (!o.type || o.type==='text') ? 'on' : 'off', oninput: function (e) { obj[key] = e.target.value; persist(); } });
   inp.value = obj[key] || '';
   return el('div', { class: 'field' }, el('label', { for: id }, label), inp, o.hint ? el('p', { class: 'hint' }, o.hint) : null);
 }
@@ -574,7 +574,7 @@ function stepBody(i) {
     }),
     el('button', { class: 'btn btn-outline btn-sm', type: 'button', onclick: function () { d.formations.push(newForm()); persist(); render(); } }, icon('plus', 20), 'Ajouter une formation'));
   if (i === 4) {
-    var inp = el('input', { id: 'compIn', class: 'in', type: 'text', placeholder: 'Ex. Gestion de projet' });
+    var inp = el('input', { id: 'compIn', class: 'in', type: 'text', lang: 'fr', spellcheck: 'true', autocorrect: 'on', placeholder: 'Ex. Gestion de projet' });
     var add = function (t) {
       t = String(t || '').trim(); if (!t) return;
       if (d.competences.some(function (c) { return c.toLowerCase() === t.toLowerCase(); })) return;
@@ -592,7 +592,7 @@ function stepBody(i) {
           return el('button', { class: 'chip add', type: 'button', onclick: function () { add(s); } }, '+ ' + s);
         }))));
   }
-  var ln = el('input', { id: 'langIn', class: 'in', type: 'text', placeholder: 'Ex. Anglais' });
+  var ln = el('input', { id: 'langIn', class: 'in', type: 'text', lang: 'fr', spellcheck: 'true', autocorrect: 'on', placeholder: 'Ex. Anglais' });
   var lv = el('select', { id: 'langLv', class: 'in' }, NIVEAUX.map(function (n) { return el('option', { value: n, selected: n === 'Intermédiaire' }, n); }));
   return el('div', { class: 'stack' },
     d.langues.length ? el('div', { class: 'chips' }, d.langues.map(function (l, n) {
