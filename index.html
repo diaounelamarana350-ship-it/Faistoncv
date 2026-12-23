@@ -178,7 +178,9 @@ var CFG = {
   PRICE: '1 000 FCFA',
   PAY_NUMBER: '+221 77 266 35 44',      // numéro Wave / Orange Money
   WHATSAPP: '221772663544',        // numéro WhatsApp avec indicatif, chiffres seulement
-  TEST_MODE: false     // true : le code ESSAIGRATUIT débloque le PDF pour tester. Mettre false au lancement.
+  TEST_MODE: false,    // true : le code ESSAIGRATUIT débloque le PDF pour tester. Mettre false au lancement.
+  PUBLISHER: '',       // ton nom complet, affiché dans les mentions légales (recommandé)
+  EMAIL: ''            // e-mail de contact (facultatif)
 };
 var TEST_CODE = 'ESSAIGRATUIT';
 var HASHES = ["3ed9217c4be5d4c5de08bdee84b5bf2a05c792eb9aa8cf6e818adc2fe7bb8221","1e1d4d9411f07e29a3e835ac425d6deb59fad27a59c0f374d05dc72facbaf856","01004f5b30dbdfd2e6e22234eb4242697229a4bdb3adca879952756355939cb6","130b0b251483c3c81602905ab85d08bcf9e4531d8bd9b36214eae2166b40a88b","5fd86972015b72403e8254e14c5845814ed6d839060f7cf435d169141961e243","546c75dc971534298d3a4e10002293723f0d1ed89dc1c531851488d1d952d9e3","fcdd120147fdfa957e1b00a55d0a94c388d36b54f419f921e51ee71acdaf1592","fb86dbeb6806dd9c90e435df779332700d74a15dc943569b6f6845a158e2fb27","f35bf463f0ce2812969012efdb1b6fa8f8f1c93f73200cf13985ecd94cce87d9","d0ba42ef9c190786d29c3c81fd9b8272178c7fc6a74528e7b0b913239ddf10fa","4b554bcba7dff64ebc42f33060923e0434c3e1f811b50f4a1e3f0446b203d670","dedac9a082d5926d6ce955dcb5b4383144e60ec659da5ca5f824d0e5425f4cdd","ef176b06a993204ee39970dd3d0ca52e5d8d20da395db8cee3bd36bbd9ec9c12","2b3d74672f69bb28313612f7e46faf17c4da84b6ff61a05314109ad146cc5cb1","bde09dc71d49b535d3c17e1a738faefe2ffa94804f7af4de3554cf715c7133d1","8a5d21d6ecceb22b3a39d84cb5cb860d11e1d34f51f5bf67a9dd1d6395a7d9ec","92b8a4f461673ccff5d497e95b7cdc616a09060518234199532f80838b2f557b","11c301756fca1a0d88705ce2463f2df1487dd69ecf45e5bf0e6da196910c8a79","d6b8d94196115dc73a676b37eaa00c82820b40599c5a0da10ca11cbbbddc8a35","6eed198a86501825ccd0e56a3b9991a061c69bdb0d15f45725d988d914a2b428","35202bc9311d2a356efcd019d1392346257518bf7e120138fe166495a7c71113","90d63728dfd82c3b108dc4dc1d4d0d24dc0b1255ce47c9bb247d38a6dcec8f64","67edad149ed2dc0fc7573d7d07d971b2cb68ce49922ec20171b088a071ef46af","d5ee5e9fd6c3215bcabf767796d99434cd357480f6ee1e24e0cb4af93e9a5da9","79d93edb2451f94bf12d3c048e025535eeb08c0b97242454603a59f2598ec3e3","856c32a670dba68d8cfba053842741a5a118db01be50335c6432ba61e0873821","df09813af2c9eb3f3e96191575bc1c27d71b9e02df45741d7bdbcb3c967da8b5","51d286e298b29baef78b6fd19579a1e7f35c81a9b8ee5c194e09f3de06a8f590","b6a79e59b16b2710677e6fe946ea88847a229307ff619f7a3bd8f1ad2483541e","c3310d3dcbb32865f9e6d5bc80590be7741356e15ee3ad858933352576796469"];
@@ -250,7 +252,7 @@ var S = {
   credits: stored.credits | 0,
   used: Array.isArray(stored.used) ? stored.used : [],
   fails: stored.fails | 0, lockUntil: stored.lockUntil | 0,
-  testUnlocked: false, paidKey: '', pdf: null, dlOK: null, busy: false
+  testUnlocked: false, paidKey: '', pdf: null, dlOK: null, busy: false, accepted: false, legal: 'mentions', back: 'home'
 };
 ['exps', 'formations', 'competences', 'langues'].forEach(function (k) { if (!Array.isArray(S.data[k])) S.data[k] = blank()[k]; });
 if (!S.data.exps.length) S.data.exps = [newExp()];
@@ -505,7 +507,7 @@ function viewHome() {
     el('div', { class: 'band' }, el('div', { class: 'wrap' },
       el('h2', null, 'Ton prochain poste commence par un bon CV.'),
       el('button', { class: 'btn btn-primary', type: 'button', style: 'background:var(--accent)', onclick: start }, cta))),
-    el('footer', { class: 'wrap' }, el('span', { style: 'font-family:var(--font-h);font-weight:800;font-size:18px;color:var(--primary)' }, 'FaisTon', el('span', { style: 'color:var(--accent)' }, 'CV')), el('span', null, '© 2026 FaisTonCV · Version test')));
+    el('footer', { class: 'wrap' }, el('span', { style: 'font-family:var(--font-h);font-weight:800;font-size:18px;color:var(--primary)' }, 'FaisTon', el('span', { style: 'color:var(--accent)' }, 'CV')), el('div', { style: 'display:flex;flex-wrap:wrap;gap:0 20px;align-items:center' }, legalLink('mentions', 'Mentions légales'), legalLink('privacy', 'Confidentialité'), legalLink('cgv', 'Conditions de vente'), el('span', null, '© 2026 FaisTonCV'))));
 }
 
 /* ---------- Vue : formulaire guidé ---------- */
@@ -657,6 +659,7 @@ function viewUnlock() {
   var msg = el('div', { id: 'codeMsg', 'aria-live': 'polite' });
   var btn = el('button', { class: 'btn btn-primary btn-block', type: 'button' }, 'Débloquer mon CV');
   var submit = async function () {
+    if (!S.accepted) { msg.replaceChildren(el('div', { class: 'err-box', role: 'alert' }, icon('alert', 22), 'Coche la case pour accepter les conditions de vente et la politique de confidentialité.')); return; }
     if (S.busy) return; S.busy = true; btn.disabled = true; msg.textContent = '';
     var r = await tryCode(inp.value);
     S.busy = false; btn.disabled = false;
@@ -678,7 +681,7 @@ function viewUnlock() {
     el('ol', { class: 'steps-pay' },
       n(1, [el('b', null, 'Paie par Wave ou Orange Money'), CFG.PAY_NUMBER ? el('p', null, 'Au numéro ', el('b', null, CFG.PAY_NUMBER), '.') : el('p', { class: 'muted' }, 'Le numéro de paiement sera affiché ici.'), copyBtn]),
       n(2, [el('b', null, 'Envoie ta preuve de paiement'), el('p', { class: 'muted' }, 'Par WhatsApp, avec une capture d\'écran. Tu reçois ton code en quelques minutes.'), wa]),
-      n(3, [el('b', null, 'Saisis ton code'), el('div', { class: 'field' }, el('label', { for: 'codeIn' }, 'Ton code de déblocage'), inp), btn, msg])),
+      n(3, [el('b', null, 'Saisis ton code'), el('div', { class: 'field' }, el('label', { for: 'codeIn' }, 'Ton code de déblocage'), inp), el('label', { class: 'check', style: 'align-items:flex-start' }, el('input', { type: 'checkbox', checked: S.accepted, onchange: function (e) { S.accepted = e.target.checked; } }), el('span', { style: 'min-width:0' }, "J'ai lu et j'accepte les ", legalLink('cgv', 'conditions de vente'), ' et la ', legalLink('privacy', 'politique de confidentialité'), '.')), btn, msg])),
     CFG.TEST_MODE ? el('div', { class: 'notice warn' }, el('b', null, 'Mode test. '), 'Pour essayer sans payer, saisis le code ', el('b', null, TEST_CODE), '.') : null,
     el('button', { class: 'btn btn-outline', type: 'button', onclick: function () { go('preview'); } }, 'Retour à mon CV'));
 }
@@ -720,12 +723,75 @@ function viewDone() {
     el('p', { class: 'hint' }, 'Si tu modifies ton CV ou changes de modèle après le téléchargement, il faudra un nouveau code.'));
 }
 
+/* ---------- Pages légales ---------- */
+var UPDATED = '22 décembre 2026';
+function pubName() { return CFG.PUBLISHER ? CFG.PUBLISHER + ' (FaisTonCV)' : 'FaisTonCV, exploité à titre individuel'; }
+function contactTxt() { return 'WhatsApp ' + CFG.PAY_NUMBER + (CFG.EMAIL ? ', e-mail ' + CFG.EMAIL : ''); }
+function legalDocs() {
+  return {
+    mentions: { t: 'Mentions légales', b: [
+      ['Éditeur du site', 'FaisTonCV est édité par ' + pubName() + '.'],
+      ['Contact', contactTxt() + '.'],
+      ['Responsable de la publication', CFG.PUBLISHER || "L'éditeur du site."],
+      ['Hébergement', 'Le site est hébergé par GitHub Pages (GitHub, Inc., États-Unis).'],
+      ['Propriété', "Le nom FaisTonCV, le logo et les textes du site appartiennent à son éditeur. Le contenu de chaque CV appartient à la personne qui l'a écrit."]
+    ] },
+    privacy: { t: 'Politique de confidentialité', b: [
+      ['En bref', "Ton CV reste sur ton appareil. Nous ne le recevons pas et nous ne le stockons pas sur un serveur."],
+      ['Qui est responsable ?', pubName() + '. Contact : ' + contactTxt() + '.'],
+      ['Ce que nous enregistrons sur ton appareil', "Pendant que tu remplis ton CV, tes réponses sont enregistrées dans ton navigateur (stockage local de ton appareil), pour que tu les retrouves si tu fermes la page. Le PDF est créé sur ton appareil. Le site retient aussi les codes de déblocage que tu as utilisés sur cet appareil."],
+      ['Ce que nous recevons', "Pour vérifier ton paiement, nous recevons ce que tu nous envoies toi-même par WhatsApp : ton numéro et ta preuve de paiement. Nous les utilisons seulement pour te donner ton code et traiter une éventuelle réclamation. Nous les conservons au maximum 12 mois."],
+      ['Services utilisés', "Le site est hébergé par GitHub Pages. Les polices viennent de Google Fonts et un outil de création de PDF est chargé depuis cdnjs (Cloudflare) : ces services peuvent voir l'adresse IP de ton appareil quand tu ouvres le site. Les échanges de paiement passent par WhatsApp (Meta) et par Wave ou Orange Money, qui ont leurs propres règles."],
+      ['Cookies et publicité', "Le site n'utilise ni cookies de suivi, ni publicité, ni outil de statistiques."],
+      ['Tes droits', "Tu peux nous demander de voir, corriger ou supprimer les informations que nous avons reçues de toi, en nous écrivant sur WhatsApp. Au Sénégal, tu peux aussi t'adresser à la Commission de protection des données personnelles (CDP)."],
+      ['Effacer ton CV de cet appareil', "Utilise le bouton ci-dessous pour supprimer les réponses enregistrées sur cet appareil."]
+    ], erase: true },
+    cgv: { t: 'Conditions de vente', b: [
+      ['Ce que tu achètes', "Le droit de télécharger en PDF un CV créé sur FaisTonCV, avec un code de déblocage. Un code sert pour un seul CV. Ne partage pas ton code."],
+      ['Prix', 'Le prix est de ' + CFG.PRICE + " par CV, affiché avant le paiement. Créer, modifier et voir ton CV à l'écran est gratuit. Aucun autre frais ne s'ajoute de notre part. Les frais de ton opérateur (Wave, Orange Money) peuvent s'ajouter selon ses conditions."],
+      ['Paiement', 'Tu paies par Wave ou Orange Money au numéro affiché sur la page de téléchargement (' + CFG.PAY_NUMBER + "), puis tu nous envoies ta preuve de paiement par WhatsApp."],
+      ['Livraison du code', "Après réception de ta preuve de paiement, nous t'envoyons ton code, en général en quelques minutes et au plus tard sous 24 heures. Le PDF se télécharge dès que tu saisis un code valide."],
+      ['Si quelque chose ne marche pas', "Si ton code ne fonctionne pas ou si le téléchargement échoue à cause du site, nous t'envoyons un nouveau code ou nous te remboursons, sur demande dans les 7 jours suivant ton paiement. Une fois ton PDF téléchargé, le paiement n'est pas remboursable, sauf erreur de notre part."],
+      ['Ce que nous garantissons', "Nous t'aidons à créer un CV clair et lisible. Nous ne garantissons pas que tu obtiendras un entretien ou un emploi. Tu es responsable de l'exactitude des informations que tu écris dans ton CV."],
+      ['Contact et réclamations', contactTxt() + '.'],
+      ['Droit applicable', 'Ces conditions sont soumises au droit sénégalais.']
+    ] }
+  };
+}
+function legalLink(kind, label) {
+  return el('button', { class: 'link', type: 'button', style: 'min-height:32px;display:inline;font-size:inherit', onclick: function () { S.back = S.view; go('legal', { legal: kind }); } }, label);
+}
+function viewLegal() {
+  var docs = legalDocs(), doc = docs[S.legal] || docs.mentions;
+  var status = el('div', { 'aria-live': 'polite' });
+  var sections = doc.b.map(function (sec) {
+    return el('section', { style: 'display:flex;flex-direction:column;gap:6px' },
+      el('h2', { style: 'font-size:19px;font-weight:700' }, sec[0]),
+      sec.slice(1).map(function (t) { return el('p', null, t); }));
+  });
+  var erase = doc.erase ? el('button', { class: 'btn btn-outline btn-sm', type: 'button', style: 'align-self:flex-start', onclick: function () {
+    S.data = blank(); S.step = 0; S.pdf = null; persist();
+    status.replaceChildren(el('div', { class: 'enc' }, icon('check', 20), 'C\'est fait : ton CV a été effacé de cet appareil.'));
+  } }, icon('trash', 20), 'Effacer mon CV de cet appareil') : null;
+  return el('div', { class: 'wrap narrow stack', style: 'padding-bottom:56px' },
+    el('div', { class: 'head-step' },
+      el('button', { class: 'link', type: 'button', style: 'align-self:flex-start', onclick: function () { go(S.back || 'home'); } }, '← Retour'),
+      el('h1', { style: 'font-weight:800;font-size:clamp(26px,5vw,34px);line-height:1.2;letter-spacing:-.6px' }, doc.t),
+      el('p', { class: 'muted', style: 'font-size:14px' }, 'Dernière mise à jour : ' + UPDATED)),
+    sections, erase, status,
+    el('div', { style: 'display:flex;flex-wrap:wrap;gap:4px 20px;padding-top:8px;border-top:1px solid var(--border)' },
+      ['mentions', 'privacy', 'cgv'].filter(function (k) { return k !== S.legal; }).map(function (k) {
+        return el('button', { class: 'link', type: 'button', onclick: function () { go('legal', { legal: k }); } }, docs[k].t);
+      })));
+}
+
 /* ---------- Rendu ---------- */
 function render() {
   var main;
   if (S.view === 'form') main = viewForm();
   else if (S.view === 'preview') main = viewPreview();
   else if (S.view === 'unlock') main = viewUnlock();
+  else if (S.view === 'legal') main = viewLegal();
   else if (S.view === 'done') main = viewDone();
   else main = viewHome();
   fitFn = S.view === 'preview' ? fitFn : null;
